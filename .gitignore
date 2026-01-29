@@ -1,0 +1,32 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+__pycache__
+# Environment variables (包含你的 API 密钥和支付私钥配置)
+.env
+.env.local
+
+# Sensitive files (证书文件夹，通常包含微信/支付宝的私钥和证书)
+certs/
+!certs/.gitkeep
+
+# Project specific
+
+# Distribution / packaging
+dist/
+build/
+*.egg-info/
+
+# Virtual environments
+venv/
+.venv/
+env/
+
+# IDE files
+.vscode/
+.idea/
+
+# OS files
+.DS_Store
+Thumbs.db
