@@ -1,6 +1,12 @@
 """
+<<<<<<< HEAD
 微信支付API接口
 使用FastAPI框架提供RESTful API
+=======
+支付API接口
+使用FastAPI框架提供RESTful API
+支持微信支付、支付宝支付
+>>>>>>> db9053a25d3e058e3600c6180c1769c3913b88eb
 """
 import logging
 from contextlib import asynccontextmanager
@@ -9,6 +15,11 @@ from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
+<<<<<<< HEAD
+=======
+from alipay_routes import router as alipay_router
+from alipay_pay import AlipayError
+>>>>>>> db9053a25d3e058e3600c6180c1769c3913b88eb
 from schemas import (
     CreateJSAPIOrderRequest,
     CreateNativeOrderRequest,
@@ -34,16 +45,28 @@ logger = logging.getLogger(__name__)
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     """应用生命周期管理"""
+<<<<<<< HEAD
     logger.info("微信支付API服务启动")
     yield
     logger.info("微信支付API服务关闭")
+=======
+    logger.info("支付API服务启动（微信支付 + 支付宝）")
+    yield
+    logger.info("支付API服务关闭")
+>>>>>>> db9053a25d3e058e3600c6180c1769c3913b88eb
 
 
 # 创建FastAPI应用
 app = FastAPI(
+<<<<<<< HEAD
     title="微信支付API",
     description="独立的微信支付接口服务，支持JSAPI、Native、H5、APP支付",
     version="1.0.0",
+=======
+    title="支付API",
+    description="独立的支付接口服务，支持微信支付（JSAPI、Native、H5、APP）和支付宝支付",
+    version="2.0.0",
+>>>>>>> db9053a25d3e058e3600c6180c1769c3913b88eb
     lifespan=lifespan,
 )
 
@@ -73,6 +96,23 @@ async def wechat_pay_error_handler(request: Request, exc: WeChatPayError):
     )
 
 
+<<<<<<< HEAD
+=======
+@app.exception_handler(AlipayError)
+async def alipay_error_handler(request: Request, exc: AlipayError):
+    """支付宝异常处理"""
+    logger.error(f"支付宝错误: {exc.code} - {exc.message}")
+    return JSONResponse(
+        status_code=400,
+        content={
+            "success": False,
+            "message": exc.message,
+            "code": exc.code
+        }
+    )
+
+
+>>>>>>> db9053a25d3e058e3600c6180c1769c3913b88eb
 @app.exception_handler(Exception)
 async def global_exception_handler(request: Request, exc: Exception):
     """全局异常处理"""
@@ -91,10 +131,14 @@ async def global_exception_handler(request: Request, exc: Exception):
 @app.get("/health", tags=["健康检查"])
 async def health_check():
     """健康检查接口"""
-    return {"status": "healthy", "service": "wechat-pay-api"}
+    return {"status": "healthy", "service": "payment-api"}
 
 
-# ==================== 支付下单接口 ====================
+# 注册支付宝路由
+app.include_router(alipay_router)
+
+
+# ==================== 微信支付下单接口 ====================
 
 @app.post(
     "/api/wechat/pay/jsapi",
