@@ -317,18 +317,3 @@ async def payment_notify(request: Request):
         logger.exception(f"处理支付宝回调失败: {str(e)}")
         return PlainTextResponse("fail")
 
-
-# ==================== 异常处理 ====================
-
-@router.exception_handler(AlipayError)
-async def alipay_error_handler(request: Request, exc: AlipayError):
-    """支付宝异常处理"""
-    logger.error(f"支付宝错误: {exc.code} - {exc.message}")
-    return JSONResponse(
-        status_code=400,
-        content={
-            "success": False,
-            "message": exc.message,
-            "code": exc.code
-        }
-    )
