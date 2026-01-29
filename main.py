@@ -1,25 +1,18 @@
 """
-<<<<<<< HEAD
-微信支付API接口
-使用FastAPI框架提供RESTful API
-=======
 支付API接口
 使用FastAPI框架提供RESTful API
 支持微信支付、支付宝支付
->>>>>>> db9053a25d3e058e3600c6180c1769c3913b88eb
 """
 import logging
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import FastAPI, HTTPException, Request, Depends
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from sqlalchemy.ext.asyncio import AsyncSession
 
-<<<<<<< HEAD
-=======
 from alipay_routes import router as alipay_router
 from alipay_pay import AlipayError
->>>>>>> db9053a25d3e058e3600c6180c1769c3913b88eb
 from schemas import (
     CreateJSAPIOrderRequest,
     CreateNativeOrderRequest,
@@ -36,6 +29,7 @@ from schemas import (
     BaseResponse,
 )
 from wechat_pay import wechat_pay_client, WeChatPayError
+from db.database import init_db, close_db, get_db
 
 # 配置日志
 logging.basicConfig(level=logging.INFO)
@@ -45,28 +39,30 @@ logger = logging.getLogger(__name__)
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     """应用生命周期管理"""
-<<<<<<< HEAD
-    logger.info("微信支付API服务启动")
-    yield
-    logger.info("微信支付API服务关闭")
-=======
+    # 启动时初始化数据库连接
     logger.info("支付API服务启动（微信支付 + 支付宝）")
+    try:
+        await init_db()
+        logger.info("数据库连接初始化成功")
+    except Exception as e:
+        logger.warning(f"数据库连接初始化失败: {e}，服务将以无数据库模式运行")
+
     yield
+
+    # 关闭时释放数据库连接
+    try:
+        await close_db()
+        logger.info("数据库连接已关闭")
+    except Exception as e:
+        logger.warning(f"数据库连接关闭失败: {e}")
     logger.info("支付API服务关闭")
->>>>>>> db9053a25d3e058e3600c6180c1769c3913b88eb
 
 
 # 创建FastAPI应用
 app = FastAPI(
-<<<<<<< HEAD
-    title="微信支付API",
-    description="独立的微信支付接口服务，支持JSAPI、Native、H5、APP支付",
-    version="1.0.0",
-=======
     title="支付API",
     description="独立的支付接口服务，支持微信支付（JSAPI、Native、H5、APP）和支付宝支付",
     version="2.0.0",
->>>>>>> db9053a25d3e058e3600c6180c1769c3913b88eb
     lifespan=lifespan,
 )
 
@@ -96,8 +92,6 @@ async def wechat_pay_error_handler(request: Request, exc: WeChatPayError):
     )
 
 
-<<<<<<< HEAD
-=======
 @app.exception_handler(AlipayError)
 async def alipay_error_handler(request: Request, exc: AlipayError):
     """支付宝异常处理"""
@@ -112,7 +106,6 @@ async def alipay_error_handler(request: Request, exc: AlipayError):
     )
 
 
->>>>>>> db9053a25d3e058e3600c6180c1769c3913b88eb
 @app.exception_handler(Exception)
 async def global_exception_handler(request: Request, exc: Exception):
     """全局异常处理"""
